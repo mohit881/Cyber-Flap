@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Synthwave Cyber-Flap | Retro Arcade</title>
+    <meta name="description" content="Fly through a high-octane neon cyber-grid in this retrowave Flappy Bird arcade. Collect energy cells, unlock cybernetic skins, upgrade power-ups, and enjoy dynamic procedural synth audio!">
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome for beautiful modern icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Canvas for rendering the high-performance game loop -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Dynamic Neon Grid Overlay (Visual enhancement) -->
+        <div class="scanlines"></div>
+        <div class="neon-vignette"></div>
+
+        <!-- ==================== HEADS-UP DISPLAY (HUD) ==================== -->
+        <div id="hud" class="hidden">
+            <div class="hud-top">
+                <div class="score-container">
+                    <span class="label">SCORE</span>
+                    <span id="current-score" class="neon-text-cyan">0</span>
+                </div>
+                <div class="currency-container">
+                    <i class="fa-solid fa-bolt pulse-yellow"></i>
+                    <span id="hud-cells">0</span>
+                </div>
+            </div>
+            
+            <!-- Active Power-up Progress Bars -->
+            <div id="power-up-dock">
+                <!-- Template for active powerups -->
+                <div id="powerup-shield-bar" class="powerup-bar-container hidden">
+                    <div class="powerup-info">
+                        <i class="fa-solid fa-shield-halved text-cyan"></i>
+                        <span>SHIELD ACTIVE</span>
+                    </div>
+                    <div class="progress-track">
+                        <div id="shield-progress" class="progress-fill bg-cyan"></div>
+                    </div>
+                </div>
+
+                <div id="powerup-magnet-bar" class="powerup-bar-container hidden">
+                    <div class="powerup-info">
+                        <i class="fa-solid fa-magnet text-magenta"></i>
+                        <span>MAGNET ACTIVE</span>
+                    </div>
+                    <div class="progress-track">
+                        <div id="magnet-progress" class="progress-fill bg-magenta"></div>
+                    </div>
+                </div>
+
+                <div id="powerup-boost-bar" class="powerup-bar-container hidden">
+                    <div class="powerup-info">
+                        <i class="fa-solid fa-gauge-high text-gold"></i>
+                        <span>HYPER BOOST</span>
+                    </div>
+                    <div class="progress-track">
+                        <div id="boost-progress" class="progress-fill bg-gold"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SCREEN OVERLAYS ==================== -->
+
+        <!-- 1. START MENU -->
+        <div id="start-menu" class="overlay glass-panel">
+            <div class="brand-header">
+                <h1 class="game-title neon-text-magenta">CYBER<span class="neon-text-cyan">-FLAP</span></h1>
+                <p class="tagline">SYNTHWAVE ARCADE FLIGHT</p>
+            </div>
+
+            <div class="best-score-badge">
+                <i class="fa-solid fa-crown text-gold"></i>
+                <span>HIGH SCORE: <strong id="best-score-display">0</strong></span>
+            </div>
+
+            <div class="menu-actions">
+                <button id="btn-play" class="btn btn-primary neon-btn-cyan">
+                    <i class="fa-solid fa-play"></i> LAUNCH DRONE
+                </button>
+                <div class="menu-row-buttons">
+                    <button id="btn-shop" class="btn btn-secondary neon-btn-magenta">
+                        <i class="fa-solid fa-shop"></i> SKIN DECK
+                    </button>
+                    <button id="btn-upgrades" class="btn btn-secondary neon-btn-purple">
+                        <i class="fa-solid fa-microchip"></i> UPGRADE BAY
+                    </button>
+                </div>
+                <button id="btn-settings" class="btn btn-tertiary">
+                    <i class="fa-solid fa-sliders"></i> SETTINGS
+                </button>
+            </div>
+
+            <div class="how-to-play">
+                <p><span class="key-hint">SPACE</span> or <span class="key-hint">CLICK</span> / <span class="key-hint">TOUCH</span> to jump</p>
+            </div>
+
+            <!-- Inline Mute and Stats Shortcut -->
+            <div class="quick-controls">
+                <button id="btn-quick-mute" class="btn-icon">
+                    <i id="quick-mute-icon" class="fa-solid fa-volume-high"></i>
+                </button>
+                <div class="quick-currency">
+                    <i class="fa-solid fa-bolt text-yellow"></i>
+                    <span id="quick-cells">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. SKIN SHOP -->
+        <div id="shop-overlay" class="overlay glass-panel hidden">
+            <div class="overlay-header">
+                <button id="btn-close-shop" class="btn-close"><i class="fa-solid fa-xmark"></i></button>
+                <h2 class="neon-text-magenta"><i class="fa-solid fa-shop"></i> SKIN DECK</h2>
+                <div class="shop-currency">
+                    <i class="fa-solid fa-bolt text-yellow"></i>
+                    <span id="shop-cells">0</span>
+                </div>
+            </div>
+
+            <div class="shop-grid" id="skin-container">
+                <!-- Skins are dynamically rendered by JavaScript -->
+            </div>
+        </div>
+
+        <!-- 3. UPGRADE BAY -->
+        <div id="upgrades-overlay" class="overlay glass-panel hidden">
+            <div class="overlay-header">
+                <button id="btn-close-upgrades" class="btn-close"><i class="fa-solid fa-xmark"></i></button>
+                <h2 class="neon-text-purple"><i class="fa-solid fa-microchip"></i> UPGRADE BAY</h2>
+                <div class="shop-currency">
+                    <i class="fa-solid fa-bolt text-yellow"></i>
+                    <span id="upgrade-cells">0</span>
+                </div>
+            </div>
+
+            <div class="upgrades-list" id="upgrades-container">
+                <!-- Upgrades are dynamically rendered by JavaScript -->
+            </div>
+        </div>
+
+        <!-- 4. SETTINGS MODAL -->
+        <div id="settings-overlay" class="overlay glass-panel hidden">
+            <div class="overlay-header">
+                <button id="btn-close-settings" class="btn-close"><i class="fa-solid fa-xmark"></i></button>
+                <h2><i class="fa-solid fa-sliders"></i> SYSTEM SETTINGS</h2>
+            </div>
+
+            <div class="settings-content">
+                <div class="setting-item">
+                    <label for="control-select">FLIGHT CONTROL</label>
+                    <select id="control-select" class="cyber-select">
+                        <option value="space-click">SPACEBAR & CLICK</option>
+                        <option value="up-arrow">UP ARROW KEY</option>
+                        <option value="w-key">W KEY</option>
+                    </select>
+                </div>
+
+                <div class="setting-item">
+                    <label>SOUND FX VOLUME</label>
+                    <div class="range-slider-wrapper">
+                        <i class="fa-solid fa-volume-low text-dim"></i>
+                        <input type="range" id="volume-sfx" min="0" max="100" value="80" class="cyber-slider">
+                        <i class="fa-solid fa-volume-high text-cyan"></i>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <label>SYNTHESIZER MUSIC VOLUME</label>
+                    <div class="range-slider-wrapper">
+                        <i class="fa-solid fa-music text-dim"></i>
+                        <input type="range" id="volume-music" min="0" max="100" value="40" class="cyber-slider">
+                        <i class="fa-solid fa-music text-magenta"></i>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <label>DIFFICULTY SPEEDS</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="difficulty" value="normal" checked>
+                            <span>NORMAL GRID</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="difficulty" value="turbo">
+                            <span>TURBO RUN</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button id="btn-reset-data" class="btn btn-danger btn-sm">
+                    <i class="fa-solid fa-triangle-exclamation"></i> FORMAT ALL SYSTEM DATA
+                </button>
+            </div>
+        </div>
+
+        <!-- 5. GAME OVER OVERLAY -->
+        <div id="gameover-overlay" class="overlay glass-panel hidden">
+            <div class="gameover-header">
+                <h1 class="neon-text-red flicker-anim">GRID OFFLINE</h1>
+                <p class="subtitle">DRONE CRITICAL DAMAGE DETECTED</p>
+            </div>
+
+            <div class="gameover-stats">
+                <div class="stat-card border-cyan">
+                    <span class="stat-label">FINAL SCORE</span>
+                    <span id="gameover-score" class="stat-value neon-text-cyan">0</span>
+                    <div id="new-high-score-tag" class="hidden pulse-cyan">
+                        <i class="fa-solid fa-fire-flame-curved"></i> NEW GRID RECORD!
+                    </div>
+                </div>
+                
+                <div class="stat-row">
+                    <div class="stat-card-mini">
+                        <span class="stat-label">CELLS HARVESTED</span>
+                        <div class="cell-display">
+                            <i class="fa-solid fa-bolt text-yellow"></i>
+                            <span id="gameover-cells" class="stat-value-mini text-yellow">+0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card-mini">
+                        <span class="stat-label">GRID SPEED REACHED</span>
+                        <span id="gameover-speed" class="stat-value-mini text-magenta">1.0x</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-actions">
+                <button id="btn-restart" class="btn btn-primary neon-btn-cyan">
+                    <i class="fa-solid fa-rotate-right"></i> RE-ACTIVATE DRONE
+                </button>
+                <button id="btn-menu" class="btn btn-secondary">
+                    <i class="fa-solid fa-home"></i> SYSTEM COMMAND
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="audio.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
